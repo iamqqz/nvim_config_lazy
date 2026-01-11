@@ -22,30 +22,47 @@ return {
 			opts = opts or {}
 			local cwd = get_cwd()
 
-			-- Build command table based on whether search_term is provided
-			local cmd_args
+			-- Build command string based on whether search_term is provided
+			local command
 			local prompt_title
 
 			if search_term and search_term ~= "" then
 				-- With search term: search for specific term in current directory
-				cmd_args = {
-					"cmd", "/c",
-					string.format("chcp 65001 > nul && es -i -path \"%s\" %s", cwd, search_term)
-				}
+				command = string.format('cmd /c "chcp 65001 > nul && es -i -path \"%s\" %s"', cwd, search_term)
 				prompt_title = opts.prompt_title or string.format("Everything Search in %s: %s", cwd, search_term)
 			else
 				-- Without search term: show all files in current directory
-				cmd_args = {
-					"cmd", "/c",
-					string.format("chcp 65001 > nul && es -i -path \"%s\"", cwd)
-				}
+				command = string.format('cmd /c "chcp 65001 > nul && es -i -path \"%s\""', cwd)
 				prompt_title = opts.prompt_title or string.format("Everything Search in %s", cwd)
 			end
 
+			-- Execute command and get results
+			local handle = io.popen(command)
+			if not handle then
+				vim.notify("Failed to execute es command", vim.log.levels.ERROR)
+				return
+			end
+
+			local results = {}
+			for line in handle:lines() do
+				table.insert(results, line)
+			end
+			handle:close()
+
+			-- Use table finder instead of job finder for better reliability
 			pickers
 				.new(opts, {
 					prompt_title = prompt_title,
-					finder = finders.new_oneshot_job(cmd_args, {}),
+					finder = finders.new_table({
+						results = results,
+						entry_maker = function(line)
+							return {
+								value = line,
+								display = line,
+								ordinal = line,
+							}
+						end,
+					}),
 					sorter = conf.generic_sorter(opts),
 					attach_mappings = function(prompt_bufnr, map)
 						actions.select_default:replace(function()
