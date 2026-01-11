@@ -3,6 +3,7 @@
 return {
 	{
 		"folke/snacks.nvim",
+		--[[
 		keys = {
 			{
 				"<leader>F",
@@ -16,6 +17,7 @@ return {
 				desc = "Find Files (Everything)",
 			},
 		},
+      --]]
 		opts = {
 			picker = {
 				sources = {
