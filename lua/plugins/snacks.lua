@@ -3,21 +3,39 @@
 return {
 	{
 		"folke/snacks.nvim",
-		--[[
+		-- 添加 Everything Search 集成到 Snacks
 		keys = {
 			{
 				"<leader>F",
 				function()
-					-- 将就可行且修改了核心代码，记录一下
-					Snacks.picker.files({
-						cmd = "es",
+					-- 使用 Snacks 集成 Everything Search
+					-- 使用完全自定义的实现，不依赖核心代码中的 es 支持
+					-- 通过自定义 finder 实现 Everything Search
+					return Snacks.picker.pick({
 						title = "Everything Search",
+						prompt = "Everything Search: ",
+						finder = function(opts, ctx)
+							local handle = io.popen('cmd /c "chcp 65001 > nul && es -i "')
+							if not handle then
+								return function() end
+							end
+							return function(cb)
+								for line in handle:lines() do
+									cb({
+										text = line,
+										file = line,
+									})
+								end
+								handle:close()
+							end
+						end,
+						format = "file",
 					})
 				end,
 				desc = "Find Files (Everything)",
 			},
 		},
-      --]]
+		-- 保留原有的配置选项
 		opts = {
 			picker = {
 				sources = {
