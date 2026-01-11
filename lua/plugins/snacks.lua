@@ -121,6 +121,122 @@ return {
 									picker.list:view(last_sibling_idx)
 								end
 							end,
+							explorer_es_search = function(picker, item)
+								if not item then
+									item = picker:current()
+									if not item then
+										return
+									end
+								end
+
+								-- 确保当前项是目录
+								local search_path = item.file
+								if not item.dir then
+									-- 如果是文件，使用其父目录
+									search_path = vim.fs.dirname(search_path)
+								end
+
+								-- 提示用户输入搜索词
+								vim.ui.input(
+									{
+										prompt = "Everything Search in " .. search_path .. ": ",
+									},
+									function(search_term)
+										if not search_term or search_term == "" then
+											return
+										end
+
+										-- 使用 es.exe 进行搜索，设置编码并指定目录
+										local command = string.format('cmd /c "chcp 65001 > nul && es -i -path \"%s\" \"%s\""', search_path, search_term)
+
+										-- 创建并显示搜索结果
+										local telescope = require("telescope")
+										local pickers = require("telescope.pickers")
+										local finders = require("telescope.finders")
+										local conf = require("telescope.config").values
+
+										pickers
+											.new({}, {
+												prompt_title = "Everything Search in " .. search_path .. ": " .. search_term,
+												finder = finders.new_oneshot_job({ "cmd", "/c", string.format("chcp 65001 > nul && es -i -path \"%s\" \"%s\"", search_path, search_term) }, {}),
+												sorter = conf.generic_sorter({}),
+											})
+											:find()
+									end
+								)
+							end,
+							explorer_es_live_search = function(picker, item)
+								if not item then
+									item = picker:current()
+									if not item then
+										return
+									end
+								end
+
+								-- 确保当前项是目录
+								local search_path = item.file
+								if not item.dir then
+									-- 如果是文件，使用其父目录
+									search_path = vim.fs.dirname(search_path)
+								end
+
+								-- 调起 telescope 搜索框，使用 ES 作为数据源
+								local telescope = require("telescope")
+								local pickers = require("telescope.pickers")
+								local finders = require("telescope.finders")
+								local conf = require("telescope.config").values
+								local actions = require("telescope.actions")
+								local action_state = require("telescope.actions.state")
+
+								-- 创建一个动态的 finder，根据用户输入实时搜索
+								local function live_es_finder(prompt)
+									if not prompt or prompt == "" then
+										return {}
+									end
+
+									-- 使用 es.exe 进行实时搜索，设置编码并指定目录
+									local command = string.format('cmd /c "chcp 65001 > nul && es -i -path \"%s\" \"%s\""', search_path, prompt)
+									local handle = io.popen(command)
+									if not handle then
+										return {}
+									end
+
+									local results = {}
+									for line in handle:lines() do
+										table.insert(results, line)
+									end
+									handle:close()
+
+									return results
+								end
+
+								pickers
+									.new({}, {
+										prompt_title = "Everything Live Search in " .. search_path,
+										finder = finders.new_dynamic({
+											fn = live_es_finder,
+											entry_maker = function(line)
+												return {
+													value = line,
+													display = line,
+													ordinal = line,
+												}
+											end,
+										}),
+										sorter = conf.generic_sorter({}),
+										attach_mappings = function(prompt_bufnr, map)
+											actions.select_default:replace(function()
+												actions.close(prompt_bufnr)
+												local selection = action_state.get_selected_entry()
+												if selection then
+													vim.cmd("edit " .. selection.value)
+												end
+											end)
+											return true
+										end,
+									})
+									:find()
+							end,
 						},
 						win = {
 							-- input = { keys = { ["E"] = "jump_first_sibling", mode = { "n", "i" } } } },
@@ -128,6 +244,8 @@ return {
 								keys = {
 									["<S-H>"] = "explorer_sib_f",
 									["<S-L>"] = "explorer_sib_l",
+									["<S-E>"] = "explorer_es_search",
+									["<S-F>"] = "explorer_es_live_search",
 								},
 							},
 						},
