@@ -3,6 +3,19 @@
 return {
 	{
 		"folke/snacks.nvim",
+		keys = {
+			{
+				"<leader>F",
+				function()
+					-- 将就可行且修改了核心代码，记录一下
+					Snacks.picker.files({
+						cmd = "es",
+						title = "Everything Search",
+					})
+				end,
+				desc = "Find Files (Everything)",
+			},
+		},
 		opts = {
 			picker = {
 				sources = {
@@ -137,41 +150,43 @@ return {
 								end
 
 								-- 提示用户输入搜索词
-								vim.ui.input(
-									{
-										prompt = "Everything Search in " .. search_path .. ": ",
-									},
-									function(search_term)
-										if not search_term or search_term == "" then
-											return
-										end
-
-										-- 使用 es.exe 进行搜索，设置编码并指定目录
-										-- 注意：Everything 的搜索语法中，空格默认表示 AND 逻辑
-										local telescope = require("telescope")
-										local pickers = require("telescope.pickers")
-										local finders = require("telescope.finders")
-										local conf = require("telescope.config").values
-
-										-- 构建命令参数，确保搜索词被正确传递
-										local cmd_args = {
-											"cmd", "/c",
-											string.format("chcp 65001 > nul && es -i -path \"%s\" %s", 
-												search_path, 
-												-- 不需要额外引号，es.exe 会正确处理包含空格的搜索词
-												search_term
-											)
-										}
-
-										pickers
-											.new({}, {
-												prompt_title = "Everything Search in " .. search_path .. ": " .. search_term,
-												finder = finders.new_oneshot_job(cmd_args, {}),
-												sorter = conf.generic_sorter({}),
-											})
-											:find()
+								vim.ui.input({
+									prompt = "Everything Search in " .. search_path .. ": ",
+								}, function(search_term)
+									if not search_term or search_term == "" then
+										return
 									end
-								)
+
+									-- 使用 es.exe 进行搜索，设置编码并指定目录
+									-- 注意：Everything 的搜索语法中，空格默认表示 AND 逻辑
+									local telescope = require("telescope")
+									local pickers = require("telescope.pickers")
+									local finders = require("telescope.finders")
+									local conf = require("telescope.config").values
+
+									-- 构建命令参数，确保搜索词被正确传递
+									local cmd_args = {
+										"cmd",
+										"/c",
+										string.format(
+											'chcp 65001 > nul && es -i -path "%s" %s',
+											search_path,
+											-- 不需要额外引号，es.exe 会正确处理包含空格的搜索词
+											search_term
+										),
+									}
+
+									pickers
+										.new({}, {
+											prompt_title = "Everything Search in "
+												.. search_path
+												.. ": "
+												.. search_term,
+											finder = finders.new_oneshot_job(cmd_args, {}),
+											sorter = conf.generic_sorter({}),
+										})
+										:find()
+								end)
 							end,
 							explorer_es_live_search = function(picker, item)
 								if not item then
@@ -204,7 +219,11 @@ return {
 
 									-- 使用 es.exe 进行实时搜索，设置编码并指定目录
 									-- 注意：Everything 的搜索语法中，空格默认表示 AND 逻辑
-									local command = string.format('cmd /c "chcp 65001 > nul && es -i -path \"%s\" %s"', search_path, prompt)
+									local command = string.format(
+										'cmd /c "chcp 65001 > nul && es -i -path "%s" %s"',
+										search_path,
+										prompt
+									)
 									local handle = io.popen(command)
 									if not handle then
 										return {}
@@ -270,7 +289,8 @@ return {
 								local action_state = require("telescope.actions.state")
 
 								-- 只在启动时从 ES 获取一次数据
-								local command = string.format('cmd /c "chcp 65001 > nul && es -i -path \"%s\""', search_path)
+								local command =
+									string.format('cmd /c "chcp 65001 > nul && es -i -path "%s""', search_path)
 								local handle = io.popen(command)
 								if not handle then
 									return
