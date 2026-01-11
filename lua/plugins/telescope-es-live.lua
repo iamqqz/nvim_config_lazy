@@ -28,11 +28,11 @@ return {
 
 			if search_term and search_term ~= "" then
 				-- With search term: search for specific term in current directory
-				command = string.format('cmd /c "chcp 65001 > nul && es -i -path \"%s\" %s"', cwd, search_term)
+				command = string.format('cmd /c "chcp 65001 > nul && es -i -path "%s" %s"', cwd, search_term)
 				prompt_title = opts.prompt_title or string.format("Everything Search in %s: %s", cwd, search_term)
 			else
 				-- Without search term: show all files in current directory
-				command = string.format('cmd /c "chcp 65001 > nul && es -i -path \"%s\""', cwd)
+				command = string.format('cmd /c "chcp 65001 > nul && es -i -path "%s""', cwd)
 				prompt_title = opts.prompt_title or string.format("Everything Search in %s", cwd)
 			end
 
