@@ -11,44 +11,67 @@ return {
 							-- input = { keys = { ["E"] = "jump_first_sibling", mode = { "n", "i" } } },
 							list = {
 								keys = {
-									["<leader>E"] = function(picker)
-										-- 1. 获取当前条目
+									["<S-H>"] = function(win)
+										-- 1. 获取所有活动的 picker 对象
+										local Picker = require("snacks.picker.core.picker")
+										local pickers = Picker.get()
+										local picker = nil
+										local list = nil
+
+										-- 2. 遍历找到当前 win 对象对应的 picker 对象
+										for _, p in ipairs(pickers) do
+											if p.list and p.list.win and p.list.win.win == win.win then
+												picker = p
+												list = p.list
+												break
+											end
+										end
+
+										if not picker or not list then
+											return
+										end
+
+										-- 3. 获取当前条目
 										local curr = picker:current()
 										if not curr then
 											return
 										end
 
-										-- 2. 直接访问底层 items 数据
-										local items = picker:items()
-										-- 获取当前光标所在的索引 (使用内部使用的控制索引)
-										local curr_idx = picker.list.cursor
+										-- 4. 获取当前条目的父目录路径
+										local curr_path = curr.file
+										local parent_path = vim.fs.dirname(curr_path)
 
-										local target_idx = curr_idx
-										local target_depth = curr.tree_depth or 0
+										-- 5. 遍历找到父目录对应的条目，然后找它的第一个子条目
+										local found_parent = false
+										local first_sibling_idx = nil
 
-										-- 3. 向上寻找第一个兄弟节点
-										for i = curr_idx - 1, 1, -1 do
-											local item = items[i]
-											if not item then
+										for item, idx in picker:iter() do
+											if item == curr then
+												-- 已经找到当前节点，停止搜索
 												break
-											end
-
-											-- 深度比当前小：说明遇到了父节点，停止
-											if (item.tree_depth or 0) < target_depth then
-												break
-											-- 深度相同：更新目标索引
-											elseif (item.tree_depth or 0) == target_depth then
-												target_idx = i
+											elseif found_parent then
+												-- 已经找到父节点，现在找它的第一个子条目
+												local item_path = item.file
+												local item_parent = vim.fs.dirname(item_path)
+												if item_parent == parent_path then
+													-- 找到第一个子条目
+													first_sibling_idx = idx
+													break
+												end
+											else
+												-- 寻找父节点
+												local item_path = item.file
+												if item_path == parent_path and item.dir then
+													-- 找到父节点
+													found_parent = true
+												end
 											end
 										end
 
-										-- 4. 执行跳转：使用 picker 的核心 action 方法
-										if target_idx ~= curr_idx then
-											-- 2026 版官方跳转标准：
-											picker.list.cursor = target_idx
-											picker:render()
-											-- 确保光标在主窗口同步
-											vim.api.nvim_win_set_cursor(picker.main, { target_idx, 0 })
+										-- 6. 执行跳转
+										if first_sibling_idx then
+											-- 使用正确的 API 进行跳转
+											list:view(first_sibling_idx)
 										end
 									end,
 								},
