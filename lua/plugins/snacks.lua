@@ -3,28 +3,42 @@
 return {
 	{
 		"folke/snacks.nvim",
-		-- 添加 Everything Search 集成到 Snacks
 		keys = {
 			{
 				"<leader>F",
 				function()
-					-- 使用 Snacks 集成 Everything Search
+					-- 使用 Snacks 集成 Everything Search，在当前工作目录下搜索
 					-- 使用完全自定义的实现，不依赖核心代码中的 es 支持
 					-- 通过自定义 finder 实现 Everything Search
+					local cwd = vim.fn.getcwd()
+					-- 精简目录名称，如果太长则只显示末尾部分
+					local display_dir = cwd
+					if string.len(cwd) > 50 then
+						local parts = vim.split(cwd, "[\\/]")
+						if #parts > 3 then
+							display_dir = "..." .. table.concat(parts, "/", #parts - 2, #parts)
+						end
+					end
 					return Snacks.picker.pick({
-						title = "Everything Search",
-						prompt = "Everything Search: ",
+						title = "Everything (" .. display_dir .. ")",
+						prompt = "Everything (" .. display_dir .. "): ",
 						finder = function(opts, ctx)
-							local handle = io.popen('cmd /c "chcp 65001 > nul && es -i "')
+							-- 获取当前工作目录
+							local cwd = vim.fn.getcwd()
+							local handle =
+								io.popen(string.format('cmd /c "chcp 65001 > nul && es -i /a-d -path "%s""', cwd))
 							if not handle then
 								return function() end
 							end
 							return function(cb)
 								for line in handle:lines() do
-									cb({
-										text = line,
-										file = line,
-									})
+									-- 只返回在当前目录下的文件
+									if string.find(line, cwd, 1, true) == 1 then
+										cb({
+											text = line,
+											file = line,
+										})
+									end
 								end
 								handle:close()
 							end
@@ -32,10 +46,9 @@ return {
 						format = "file",
 					})
 				end,
-				desc = "Find Files (Everything)",
+				desc = "Find Files (Everything in cwd)",
 			},
 		},
-		-- 保留原有的配置选项
 		opts = {
 			picker = {
 				sources = {
@@ -169,43 +182,65 @@ return {
 									search_path = vim.fs.dirname(search_path)
 								end
 
+								-- 精简目录名称，如果太长则只显示末尾部分
+								local display_path = search_path
+								if string.len(search_path) > 50 then
+									local parts = vim.split(search_path, "[\\/]")
+									if #parts > 3 then
+										display_path = "..." .. table.concat(parts, "/", #parts - 2, #parts)
+									end
+								end
+
 								-- 提示用户输入搜索词
 								vim.ui.input({
-									prompt = "Everything Search in " .. search_path .. ": ",
+									prompt = "Everything in " .. display_path .. ": ",
 								}, function(search_term)
 									if not search_term or search_term == "" then
 										return
 									end
 
 									-- 使用 es.exe 进行搜索，设置编码并指定目录
-									-- 注意：Everything 的搜索语法中，空格默认表示 AND 逻辑
-									local telescope = require("telescope")
-									local pickers = require("telescope.pickers")
-									local finders = require("telescope.finders")
-									local conf = require("telescope.config").values
+									local command = string.format(
+										'cmd /c "chcp 65001 > nul && es -i -path "%s" %s"',
+										search_path,
+										search_term
+									)
+									local handle = io.popen(command)
+									if not handle then
+										return
+									end
 
-									-- 构建命令参数，确保搜索词被正确传递
-									local cmd_args = {
-										"cmd",
-										"/c",
-										string.format(
-											'chcp 65001 > nul && es -i -path "%s" %s',
-											search_path,
-											-- 不需要额外引号，es.exe 会正确处理包含空格的搜索词
-											search_term
-										),
-									}
+									local results = {}
+									for line in handle:lines() do
+										table.insert(results, line)
+									end
+									handle:close()
 
-									pickers
-										.new({}, {
-											prompt_title = "Everything Search in "
-												.. search_path
-												.. ": "
-												.. search_term,
-											finder = finders.new_oneshot_job(cmd_args, {}),
-											sorter = conf.generic_sorter({}),
-										})
-										:find()
+									-- 创建一个自定义的 Snacks picker 来显示结果
+									local function es_finder(opts, ctx)
+										return function(cb)
+											for _, line in ipairs(results) do
+												cb({
+													text = vim.fs.basename(line), -- 只显示文件名
+													file = line, -- 完整路径用于后续操作
+													display_path = display_path, -- 用于显示
+												})
+											end
+										end
+									end
+
+									Snacks.picker.pick({
+										title = "Everything in " .. display_path .. ": " .. search_term,
+										finder = es_finder,
+										format = "file",
+										-- 添加选择后的动作
+										on_select = function(selection, item)
+											if item and item.file then
+												-- 打开文件
+												vim.cmd("edit " .. item.file)
+											end
+										end,
+									})
 								end)
 							end,
 							explorer_es_live_search = function(picker, item)
@@ -223,67 +258,59 @@ return {
 									search_path = vim.fs.dirname(search_path)
 								end
 
-								-- 调起 telescope 搜索框，使用 ES 作为数据源
-								local telescope = require("telescope")
-								local pickers = require("telescope.pickers")
-								local finders = require("telescope.finders")
-								local conf = require("telescope.config").values
-								local actions = require("telescope.actions")
-								local action_state = require("telescope.actions.state")
-
-								-- 创建一个动态的 finder，根据用户输入实时搜索
-								local function live_es_finder(prompt)
-									if not prompt or prompt == "" then
-										return {}
+								-- 精简目录名称，如果太长则只显示末尾部分
+								local display_path = search_path
+								if string.len(search_path) > 50 then
+									local parts = vim.split(search_path, "[\\/]")
+									if #parts > 3 then
+										display_path = "..." .. table.concat(parts, "/", #parts - 2, #parts)
 									end
-
-									-- 使用 es.exe 进行实时搜索，设置编码并指定目录
-									-- 注意：Everything 的搜索语法中，空格默认表示 AND 逻辑
-									local command = string.format(
-										'cmd /c "chcp 65001 > nul && es -i -path "%s" %s"',
-										search_path,
-										prompt
-									)
-									local handle = io.popen(command)
-									if not handle then
-										return {}
-									end
-
-									local results = {}
-									for line in handle:lines() do
-										table.insert(results, line)
-									end
-									handle:close()
-
-									return results
 								end
 
-								pickers
-									.new({}, {
-										prompt_title = "Everything Live Search in " .. search_path,
-										finder = finders.new_dynamic({
-											fn = live_es_finder,
-											entry_maker = function(line)
-												return {
-													value = line,
-													display = line,
-													ordinal = line,
-												}
-											end,
-										}),
-										sorter = conf.generic_sorter({}),
-										attach_mappings = function(prompt_bufnr, map)
-											actions.select_default:replace(function()
-												actions.close(prompt_bufnr)
-												local selection = action_state.get_selected_entry()
-												if selection then
-													vim.cmd("edit " .. selection.value)
-												end
-											end)
-											return true
-										end,
-									})
-									:find()
+								-- 使用 Snacks 创建一个动态搜索器，直接将输入透传给 ES
+								local function live_es_finder(opts, ctx)
+									return function(cb)
+										-- 每次输入变化时重新执行搜索
+										local pattern = ctx.filter.pattern
+										if not pattern or pattern == "" then
+											-- 如果没有模式，返回空结果
+											return
+										end
+
+										-- 使用 es.exe 进行实时搜索，设置编码并指定目录
+										local command = string.format(
+											'cmd /c "chcp 65001 > nul && es -i -path "%s" %s"',
+											search_path,
+											pattern
+										)
+										local handle = io.popen(command)
+										if not handle then
+											return
+										end
+
+										for line in handle:lines() do
+											cb({
+												text = vim.fs.basename(line), -- 只显示文件名
+												file = line, -- 完整路径用于后续操作
+											})
+										end
+										handle:close()
+									end
+								end
+
+								Snacks.picker.pick({
+									title = "Everything Live in " .. display_path,
+									finder = live_es_finder,
+									format = "file",
+									live = true, -- 启用实时搜索
+									-- 添加选择后的动作
+									on_select = function(selection, item)
+										if item and item.file then
+											-- 打开文件
+											vim.cmd("edit " .. item.file)
+										end
+									end,
+								})
 							end,
 							explorer_es_once_search = function(picker, item)
 								if not item then
@@ -300,66 +327,59 @@ return {
 									search_path = vim.fs.dirname(search_path)
 								end
 
-								-- 调起 telescope 搜索框，使用 ES 作为数据源
-								local telescope = require("telescope")
-								local pickers = require("telescope.pickers")
-								local finders = require("telescope.finders")
-								local conf = require("telescope.config").values
-								local actions = require("telescope.actions")
-								local action_state = require("telescope.actions.state")
-
-								-- 只在启动时从 ES 获取一次数据
-								local command =
-									string.format('cmd /c "chcp 65001 > nul && es -i -path "%s""', search_path)
-								local handle = io.popen(command)
-								if not handle then
-									return
+								-- 精简目录名称，如果太长则只显示末尾部分
+								local display_path = search_path
+								if string.len(search_path) > 50 then
+									local parts = vim.split(search_path, "[\\/]")
+									if #parts > 3 then
+										display_path = "..." .. table.concat(parts, "/", #parts - 2, #parts)
+									end
 								end
 
-								local results = {}
-								for line in handle:lines() do
-									table.insert(results, line)
-								end
-								handle:close()
+								-- 使用 Snacks 创建一个一次性搜索器
+								local function once_es_finder(opts, ctx)
+									-- 只在启动时从 ES 获取一次数据
+									local command =
+										string.format('cmd /c "chcp 65001 > nul && es -i -path "%s""', search_path)
+									local handle = io.popen(command)
+									if not handle then
+										return function() end
+									end
 
-								-- 使用一次性的 finder，后续由 Telescope 处理过滤
-								pickers
-									.new({}, {
-										prompt_title = "Everything Search in " .. search_path,
-										finder = finders.new_table({
-											results = results,
-											entry_maker = function(line)
-												return {
-													value = line,
-													display = line,
-													ordinal = line,
-												}
-											end,
-										}),
-										sorter = conf.generic_sorter({}),
-										attach_mappings = function(prompt_bufnr, map)
-											actions.select_default:replace(function()
-												actions.close(prompt_bufnr)
-												local selection = action_state.get_selected_entry()
-												if selection then
-													vim.cmd("edit " .. selection.value)
-												end
-											end)
-											return true
-										end,
-									})
-									:find()
+									local results = {}
+									for line in handle:lines() do
+										table.insert(results, line)
+									end
+									handle:close()
+
+									-- 返回所有结果
+									return function(cb)
+										for _, line in ipairs(results) do
+											cb({
+												text = line,
+												file = line,
+											})
+										end
+									end
+								end
+
+								Snacks.picker.pick({
+									title = "Everything in " .. display_path,
+									finder = once_es_finder,
+									format = "file",
+								})
 							end,
 						},
 						win = {
-							-- input = { keys = { ["E"] = "jump_first_sibling", mode = { "n", "i" } } } },
 							list = {
 								keys = {
 									["<S-H>"] = "explorer_sib_f",
 									["<S-L>"] = "explorer_sib_l",
-									["<S-E>"] = "explorer_es_search",
-									["<S-F>"] = "explorer_es_live_search",
-									["<S-S>"] = "explorer_es_once_search",
+									-- S-E 无效
+									-- ["<S-E>"] = "explorer_es_search",
+									-- S-S 无效
+									-- ["<S-S>"] = "explorer_es_live_search",
+									["<S-F>"] = "explorer_es_once_search",
 								},
 							},
 						},

@@ -1,0 +1,104 @@
+-- telescope-es.lua: Everything Search commands
+-- 这里是用telescope 的版本，不支持复杂的搜索条件，例如全词匹配  "'"
+
+return {
+	"nvim-telescope/telescope.nvim",
+	config = function()
+		local builtin = require("telescope.builtin")
+
+		-- helper: get LazyVim root dir if available, fallback to cwd
+		local function get_root()
+			local ok, root_mod = pcall(require, "lazyvim.util.root")
+			if ok and root_mod and root_mod.get then
+				return root_mod.get({ normalize = true })
+			end
+			return vim.fn.getcwd()
+		end
+
+		---kind: "global" | "root" | "cwd"
+		local function es_find_files(kind, term)
+			term = term or ""
+			local has_term = term ~= ""
+
+			local cmd
+			local title
+
+			if kind == "global" then
+				if has_term then
+					cmd = {
+						"cmd",
+						"/c",
+						"chcp 65001 > nul && es",
+						"-i",
+						"-p",
+						term,
+					}
+					title = string.format("Everything (global): %s", term)
+				else
+					cmd = { "cmd", "/c", "chcp 65001 > nul && es", "-i", "-p" }
+					title = "Everything (global)"
+				end
+			else
+				local base
+				if kind == "root" then
+					base = get_root()
+				else
+					base = vim.fn.getcwd()
+				end
+
+				local display_base = base
+				if #display_base > 60 then
+					local parts = vim.split(display_base, "[\\/]")
+					if #parts > 3 then
+						display_base = "..." .. table.concat(parts, "/", #parts - 2, #parts)
+					end
+				end
+
+				if has_term then
+					cmd = {
+						"cmd",
+						"/c",
+						"chcp 65001 > nul && es",
+						"-i",
+						"-path",
+						base,
+						term,
+					}
+				else
+					cmd = {
+						"cmd",
+						"/c",
+						"chcp 65001 > nul && es",
+						"-i",
+						"-path",
+						base,
+					}
+				end
+
+				title = has_term and string.format("Everything (%s): %s", display_base, term)
+					or string.format("Everything (%s)", display_base)
+			end
+
+			builtin.find_files({
+				prompt_title = title,
+				find_command = cmd,
+			})
+		end
+
+		-- :Kes[ term]  全局 Everything 搜索
+		vim.api.nvim_create_user_command("Kes", function(opts)
+			es_find_files("global", opts.args)
+		end, { nargs = "?", complete = "file" })
+
+		-- :Kesr[ term] 在 LazyVim root 目录下搜索
+		vim.api.nvim_create_user_command("Kesr", function(opts)
+			es_find_files("root", opts.args)
+		end, { nargs = "?", complete = "file" })
+
+		-- :Kesc[ term] 在当前 cwd 下搜索
+		vim.api.nvim_create_user_command("Kesc", function(opts)
+			es_find_files("cwd", opts.args)
+		end, { nargs = "?", complete = "file" })
+		print("Simple Telescope ES integration loaded (:Kes command only).")
+	end,
+}
