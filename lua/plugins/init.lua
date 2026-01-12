@@ -14,6 +14,7 @@ return {
 	--   }
 	-- }
 	-- 覆盖 LazyVim 默认的行移动快捷键，为 visual-multi 插件腾出 Alt+j/k
+	--[[
 	{
 		"LazyVim/LazyVim",
 		opts = {
@@ -25,4 +26,5 @@ return {
 			},
 		},
 	},
+  --]]
 }
