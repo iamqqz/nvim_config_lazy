@@ -3,6 +3,8 @@
 return {
 	{
 		"folke/snacks.nvim",
+		-- 通过自定义命令更好，可以带搜索词
+		--[[ 
 		keys = {
 			{
 				"<leader>F",
@@ -54,10 +56,11 @@ return {
 				desc = "Find Files (Everything in cwd)",
 			},
 		},
+    --]]
 		cmd = { "KE" },
 		config = function(_, opts)
 			-- 创建用户命令 KE
-			vim.api.nvim_create_user_command("KE", function()
+			vim.api.nvim_create_user_command("KE", function(cmd_args)
 				local cwd = vim.fn.getcwd()
 				-- 精简目录名称，如果太长则只显示末尾部分
 				local display_dir = cwd
@@ -67,19 +70,24 @@ return {
 						display_dir = "..." .. table.concat(parts, "/", #parts - 2, #parts)
 					end
 				end
+				local search_term = cmd_args.args or ""
 				Snacks.picker.pick({
 					title = "Everything (" .. display_dir .. ")",
-					prompt = "Everything (" .. display_dir .. "): ",
+					prompt = "(" .. search_term .. "): ",
 					finder = function(opts, ctx)
 						-- 获取当前工作目录
 						local cwd = vim.fn.getcwd()
+						-- 构建搜索命令
+						local command_format
+						if search_term ~= "" then
+							command_format =
+								'powershell -Command "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8; [Console]::InputEncoding = [System.Text.UTF8Encoding]::UTF8; & es -i /a-d -path "%s" %s"'
+						else
+							command_format =
+								'powershell -Command "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8; [Console]::InputEncoding = [System.Text.UTF8Encoding]::UTF8; & es -i /a-d -path "%s""'
+						end
 						-- 使用PowerShell执行命令，确保UTF-8编码输出
-						local handle = io.popen(
-							string.format(
-								'powershell -Command "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8; [Console]::InputEncoding = [System.Text.UTF8Encoding]::UTF8; & es -i /a-d -path "%s""',
-								cwd
-							)
-						)
+						local handle = io.popen(string.format(command_format, cwd, search_term))
 						if not handle then
 							return function() end
 						end
@@ -98,7 +106,7 @@ return {
 					end,
 					format = "file",
 				})
-			end, { desc = "Everything Search in CWD" })
+			end, { desc = "Everything Search in CWD", nargs = "?" })
 
 			-- 应用其他配置
 			require("snacks").setup(opts)
@@ -450,4 +458,3 @@ return {
 		},
 	},
 }
-
