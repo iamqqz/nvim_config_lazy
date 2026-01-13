@@ -25,8 +25,13 @@ return {
 						finder = function(opts, ctx)
 							-- 获取当前工作目录
 							local cwd = vim.fn.getcwd()
-							local handle =
-								io.popen(string.format('cmd /c "chcp 65001 > nul && es -i /a-d -path "%s""', cwd))
+							-- 使用PowerShell执行命令，确保UTF-8编码输出
+							local handle = io.popen(
+								string.format(
+									'powershell -Command "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8; [Console]::InputEncoding = [System.Text.UTF8Encoding]::UTF8; & es -i /a-d -path "%s""',
+									cwd
+								)
+							)
 							if not handle then
 								return function() end
 							end
@@ -68,9 +73,13 @@ return {
 					finder = function(opts, ctx)
 						-- 获取当前工作目录
 						local cwd = vim.fn.getcwd()
-						local handle =
-							-- io.popen(string.format('cmd /c "chcp 65001 > nul && es -i /a-d -path "%s""', cwd))
-							io.popen(string.format('es -i /a-d -path "%s""', cwd))
+						-- 使用PowerShell执行命令，确保UTF-8编码输出
+						local handle = io.popen(
+							string.format(
+								'powershell -Command "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8; [Console]::InputEncoding = [System.Text.UTF8Encoding]::UTF8; & es -i /a-d -path "%s""',
+								cwd
+							)
+						)
 						if not handle then
 							return function() end
 						end
@@ -244,9 +253,9 @@ return {
 										return
 									end
 
-									-- 使用 es.exe 进行搜索，设置编码并指定目录
+									-- 使用PowerShell执行命令，确保UTF-8编码输出
 									local command = string.format(
-										'cmd /c "chcp 65001 > nul && es -i -path "%s" %s"',
+										'powershell -Command "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8; [Console]::InputEncoding = [System.Text.UTF8Encoding]::UTF8; & es -i -path "%s" %s"',
 										search_path,
 										search_term
 									)
@@ -322,9 +331,9 @@ return {
 											return
 										end
 
-										-- 使用 es.exe 进行实时搜索，设置编码并指定目录
+										-- 使用PowerShell执行命令，确保UTF-8编码输出
 										local command = string.format(
-											'cmd /c "chcp 65001 > nul && es -i -path "%s" %s"',
+											'powershell -Command "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8; [Console]::InputEncoding = [System.Text.UTF8Encoding]::UTF8; & es -i -path "%s" %s"',
 											search_path,
 											pattern
 										)
@@ -383,10 +392,16 @@ return {
 
 								-- 使用 Snacks 创建一个一次性搜索器
 								local function once_es_finder(opts, ctx)
-									-- 只在启动时从 ES 获取一次数据
-									local command =
-										string.format('cmd /c "chcp 65001 > nul && es -i -path "%s""', search_path)
-									-- string.format('es -i -path "%s""', search_path)
+									-- local command = string.format(
+									-- 	'powershell -Command "[Console]::OutputEncoding = [Text.UTF8Encoding]::UTF8; & es -i -path \"%s\" | Out-String -Stream"',
+									-- 	search_path
+									-- )
+
+									-- 使用PowerShell执行命令，确保UTF-8编码输出
+									local command = string.format(
+										'powershell -Command "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8; [Console]::InputEncoding = [System.Text.UTF8Encoding]::UTF8; & es -i -path "%s""',
+										search_path
+									)
 									local handle = io.popen(command)
 									if not handle then
 										return function() end
@@ -435,3 +450,4 @@ return {
 		},
 	},
 }
+
