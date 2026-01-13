@@ -49,6 +49,51 @@ return {
 				desc = "Find Files (Everything in cwd)",
 			},
 		},
+		cmd = { "KE" },
+		config = function(_, opts)
+			-- 创建用户命令 KE
+			vim.api.nvim_create_user_command("KE", function()
+				local cwd = vim.fn.getcwd()
+				-- 精简目录名称，如果太长则只显示末尾部分
+				local display_dir = cwd
+				if string.len(cwd) > 50 then
+					local parts = vim.split(cwd, "[\\/]")
+					if #parts > 3 then
+						display_dir = "..." .. table.concat(parts, "/", #parts - 2, #parts)
+					end
+				end
+				Snacks.picker.pick({
+					title = "Everything (" .. display_dir .. ")",
+					prompt = "Everything (" .. display_dir .. "): ",
+					finder = function(opts, ctx)
+						-- 获取当前工作目录
+						local cwd = vim.fn.getcwd()
+						local handle =
+							-- io.popen(string.format('cmd /c "chcp 65001 > nul && es -i /a-d -path "%s""', cwd))
+							io.popen(string.format('es -i /a-d -path "%s""', cwd))
+						if not handle then
+							return function() end
+						end
+						return function(cb)
+							for line in handle:lines() do
+								-- 只返回在当前目录下的文件
+								if string.find(line, cwd, 1, true) == 1 then
+									cb({
+										text = line,
+										file = line,
+									})
+								end
+							end
+							handle:close()
+						end
+					end,
+					format = "file",
+				})
+			end, { desc = "Everything Search in CWD" })
+
+			-- 应用其他配置
+			require("snacks").setup(opts)
+		end,
 		opts = {
 			picker = {
 				sources = {
@@ -341,6 +386,7 @@ return {
 									-- 只在启动时从 ES 获取一次数据
 									local command =
 										string.format('cmd /c "chcp 65001 > nul && es -i -path "%s""', search_path)
+									-- string.format('es -i -path "%s""', search_path)
 									local handle = io.popen(command)
 									if not handle then
 										return function() end
