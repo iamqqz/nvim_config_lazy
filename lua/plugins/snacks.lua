@@ -6,6 +6,7 @@ local function create_es_picker(opts)
 	local search_path = opts.search_path or vim.fn.getcwd()
 	local search_term = opts.search_term or ""
 	local title_prefix = opts.title_prefix or "Everything in"
+	local es_arg = opts.es_arg
 
 	-- 处理路径格式，确保在 Windows 系统上正确处理反斜杠
 	search_path = string.gsub(search_path, "\\", "/")
@@ -24,20 +25,15 @@ local function create_es_picker(opts)
 
 	-- 构建搜索命令，直接使用 cmd 执行，因为用户在 cmd 中测试时能正常工作
 	-- 使用 chcp 65001 确保 UTF-8 编码
+	local command_ptn = 'cmd /c "chcp 65001 > nul && es %s -path "%s" %s"'
 	local command
-	if search_term ~= "" then
-		command = string.format(
-			'cmd /c "chcp 65001 > nul && es -i /a-d -path \"%s\" %s"',
-			search_path, 
-			search_term
-		)
-	else
-		command = string.format(
-			'cmd /c "chcp 65001 > nul && es -i /a-d -path \"%s\""',
-			search_path
-		)
-	end
-	
+	command = string.format(command_ptn, opts.es_arg, search_path, search_term)
+	command = string.gsub(command, " +$", "")
+	-- if search_term ~= "" then
+	-- else
+	-- 	command = string.format(command_ptn, opts.es_arg, search_path)
+	-- end
+
 	-- 保留使用 PowerShell 执行命令的代码，以便在需要时切换
 	--[[
 	if search_term ~= "" then
@@ -94,6 +90,13 @@ local function create_es_picker(opts)
 		prompt = "(" .. search_term .. "): ",
 		finder = es_finder,
 		format = "file",
+		matcher = {
+			-- 与Snacks explorer相同的配置，禁用模糊匹配
+			-- fuzzy = false,
+			fuzzy = true,
+			smartcase = true,
+			ignorecase = true,
+		},
 	})
 end
 
@@ -161,6 +164,7 @@ return {
 				create_es_picker({
 					search_path = vim.fn.getcwd(),
 					search_term = cmd_args.args or "",
+					es_arg = "-i -p",
 					title_prefix = "Everything",
 				})
 			end, { desc = "Everything Search in CWD", nargs = "?" })
@@ -431,7 +435,7 @@ return {
 									end,
 								})
 							end,
-							explorer_es_once_search = function(picker, item)
+							explorer_es_file = function(picker, item)
 								if not item then
 									item = picker:current()
 									if not item then
@@ -449,7 +453,30 @@ return {
 								create_es_picker({
 									search_path = search_path,
 									search_term = "",
-									title_prefix = "Everything in",
+									es_arg = "-i -p /a-d",
+									title_prefix = "Everything File",
+								})
+							end,
+							explorer_es_path = function(picker, item)
+								if not item then
+									item = picker:current()
+									if not item then
+										return
+									end
+								end
+
+								-- 确保当前项是目录
+								local search_path = item.file
+								if not item.dir then
+									-- 如果是文件，使用其父目录
+									search_path = vim.fs.dirname(search_path)
+								end
+
+								create_es_picker({
+									search_path = search_path,
+									search_term = "",
+									es_arg = "-i -p /ad",
+									title_prefix = "Everything Dir",
 								})
 							end,
 						},
@@ -462,7 +489,8 @@ return {
 									-- ["<S-E>"] = "explorer_es_search",
 									-- S-S 无效
 									-- ["<S-S>"] = "explorer_es_live_search",
-									["<S-F>"] = "explorer_es_once_search",
+									["<leader>f"] = "explorer_es_file",
+									["<leader>p"] = "explorer_es_path",
 								},
 							},
 						},

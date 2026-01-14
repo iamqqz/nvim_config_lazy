@@ -6,8 +6,14 @@ return {
 	event = "VeryLazy",
 	opts = {
 		-- 设置 AI 提供者
-		provider = "claude", -- 可选: "claude", "openai", "azure", "copilot", "cohere" 等
+		provider = "deepseek", -- 可选: "claude", "openai", "azure", "copilot", "cohere" 等
 		providers = {
+			deepseek = {
+				__inherited_from = "openai", -- Indicates it's an OpenAI-compatible API
+				endpoint = "https://api.deepseek.com/v1", -- DeepSeek's API endpoint
+				api_key_name = "DEEPSEEK_API_KEY", -- Environment variable for your API key
+				model = "deepseek-chat", -- Specify the DeepSeek model, e.g., "deepseek-chat" or "deepseek-coder"
+			},
 			claude = {
 				-- endpoint = "https://api.anthropic.com",
 				endpoint = "https://ai.tokencloud.ai/api",
