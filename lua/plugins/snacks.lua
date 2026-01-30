@@ -175,7 +175,8 @@ return {
 				local search_path = vim.fn.getcwd()
 
 				-- 构建搜索命令
-				local command_ptn = 'cmd /c "chcp 65001 > nul && es -i -p /ad -path "%s" %s"'
+				-- local command_ptn = 'cmd /c "chcp 65001 > nul && es -i /ad -p -path "%s" %s"'
+				local command_ptn = 'cmd /c "chcp 65001 > nul && es -i /ad -path "%s" %s"'
 				local command = string.format(command_ptn, search_path, search_term)
 				command = string.gsub(command, " +$", "")
 
@@ -194,16 +195,8 @@ return {
 				end
 				handle:close()
 
-				-- 过滤出目录结果
-				local dir_results = {}
-				for _, line in ipairs(results) do
-					if vim.fn.isdirectory(line) == 1 then
-						table.insert(dir_results, line)
-					end
-				end
-
-				-- 如果没有目录结果，提示用户
-				if #dir_results == 0 then
+				-- 如果没有结果，提示用户
+				if #results == 0 then
 					vim.notify("No directories found for: " .. search_term, vim.log.levels.INFO)
 					return
 				end
@@ -211,7 +204,7 @@ return {
 				-- 创建 finder 函数
 				local function dir_finder(opts, ctx)
 					return function(cb)
-						for _, line in ipairs(dir_results) do
+						for _, line in ipairs(results) do
 							cb({
 								text = line,
 								file = line,
@@ -225,7 +218,8 @@ return {
 					title = "Select Directory to Open: " .. search_term,
 					prompt = "Directory: ",
 					finder = dir_finder,
-					format = "file",
+					-- format = "file", -- format="file" 会导致路径显示为相对路径
+					format = "text",
 					on_select = function(selection, item)
 						if item and item.file then
 							local selected_path = item.file
@@ -325,6 +319,7 @@ return {
 								end
 
 								-- 从当前节点开始向后遍历，找到最后一个兄弟节点
+								-- 即使遇到展开的目录，也要继续遍历，直到找到真正的兄弟节点
 								local last_sibling_idx = nil
 								for i = curr_idx + 1, #all_items do
 									local item_iter = all_items[i]
@@ -337,9 +332,6 @@ return {
 									if item_parent == parent_path then
 										-- 找到兄弟节点，记录下来
 										last_sibling_idx = i
-									else
-										-- 遇到其他目录，停止搜索
-										break
 									end
 								end
 
