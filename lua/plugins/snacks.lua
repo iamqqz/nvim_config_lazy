@@ -160,13 +160,23 @@ return {
     --]]
 		config = function(_, opts)
 			-- Kf: Everything Search in CWD CWD下通过es查找文件 (搜索词可选)
-			-- 创建用户命令 Kf
-			vim.api.nvim_create_user_command("Kf", function(cmd_args)
+			-- 创建用户命令 Kff full path find file
+			vim.api.nvim_create_user_command("Kff", function(cmd_args)
 				create_es_picker({
 					search_path = vim.fn.getcwd(),
 					search_term = cmd_args.args or "",
 					es_arg = "-i -p /a-d",
-					title_prefix = "Everything",
+					title_prefix = "Everything fullpath",
+				})
+			end, { desc = "Everything Fullpath File in CWD", nargs = "?" })
+
+			-- 创建用户命令 Kfn   find file name
+			vim.api.nvim_create_user_command("Kfn", function(cmd_args)
+				create_es_picker({
+					search_path = vim.fn.getcwd(),
+					search_term = cmd_args.args or "",
+					es_arg = "-i /a-d",
+					title_prefix = "Everything file name",
 				})
 			end, { desc = "Everything File in CWD", nargs = "?" })
 
