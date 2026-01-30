@@ -89,8 +89,8 @@ local function create_es_picker(opts)
 		title = title_prefix .. " " .. display_path,
 		prompt = "(" .. search_term .. "): ",
 		finder = es_finder,
-		format = "file",
-		-- format = "text",
+		format = opts.format or "file",
+		on_select = opts.on_select,
 		matcher = {
 			-- 与Snacks explorer相同的配置，禁用模糊匹配
 			-- fuzzy = false,
@@ -159,6 +159,18 @@ return {
 		},
     --]]
 		config = function(_, opts)
+			-- Kef: Everything anything in CWD CWD下通过es查找文件 (搜索词可选)
+			-- 创建用户命令 Kff full path find file
+			vim.api.nvim_create_user_command("Kfa", function(cmd_args)
+				create_es_picker({
+					search_path = vim.fn.getcwd(),
+					search_term = cmd_args.args or "",
+					es_arg = "-i -p ",
+					format = "text",
+					title_prefix = "Everything anything",
+				})
+			end, { desc = "Everything anything in CWD", nargs = "?" })
+
 			-- Kf: Everything Search in CWD CWD下通过es查找文件 (搜索词可选)
 			-- 创建用户命令 Kff full path find file
 			vim.api.nvim_create_user_command("Kff", function(cmd_args)
@@ -182,69 +194,19 @@ return {
 
 			-- 创建用户命令 Nes: 在当前工作目录下es搜索，然后选择一个目录打开
 			vim.api.nvim_create_user_command("Nes", function(cmd_args)
-				local search_term = cmd_args.args or ""
-				local search_path = vim.fn.getcwd()
-
-				-- 构建搜索命令
-				-- local command_ptn = 'cmd /c "chcp 65001 > nul && es -i /ad -p -path "%s" %s"'
-				local command_ptn = 'cmd /c "chcp 65001 > nul && es -i /ad -path "%s" %s"'
-				local command = string.format(command_ptn, search_path, search_term)
-				command = string.gsub(command, " +$", "")
-
-				vim.notify("Executed command: " .. command, vim.log.levels.INFO)
-
-				-- 执行命令并获取结果
-				local handle = io.popen(command)
-				if not handle then
-					vim.notify("Failed to execute es command: " .. command, vim.log.levels.ERROR)
-					return
-				end
-
-				local results = {}
-				for line in handle:lines() do
-					table.insert(results, line)
-				end
-				handle:close()
-
-				-- 如果没有结果，提示用户
-				if #results == 0 then
-					vim.notify("No directories found for: " .. search_term, vim.log.levels.INFO)
-					return
-				end
-
-				-- 创建 finder 函数
-				local function dir_finder(opts, ctx)
-					return function(cb)
-						for _, line in ipairs(results) do
-							cb({
-								text = line,
-								file = line,
-							})
-						end
-					end
-				end
-
-				-- 创建并返回选择器
-				Snacks.picker.pick({
-					title = "Select Directory to Open: " .. search_term,
-					prompt = "Directory: ",
-					finder = dir_finder,
-					-- format = "file", -- format="file" 会导致路径显示为相对路径
+				create_es_picker({
+					search_path = vim.fn.getcwd(),
+					search_term = cmd_args.args or "",
+					es_arg = "-i /ad -path",
+					title_prefix = "Select Directory to Open",
 					format = "text",
 					on_select = function(selection, item)
 						if item and item.file then
 							local selected_path = item.file
-							if vim.fn.isdirectory(selected_path) == 1 then
-								-- 调用 Snacks API 打开目录
-								Snacks.picker.explorer({
-									cwd = selected_path,
-								})
-							else
-								vim.notify(
-									"Error: Selected item is not a directory: " .. selected_path,
-									vim.log.levels.ERROR
-								)
-							end
+							-- 直接使用 es 返回的路径，因为已经是完整路径且已过滤为目录
+							Snacks.picker.explorer({
+								cwd = selected_path,
+							})
 						end
 					end,
 				})
@@ -419,8 +381,8 @@ return {
 								keys = {
 									["<S-H>"] = "explorer_sib_f",
 									["<S-L>"] = "explorer_sib_l",
-									["<leader>f"] = "explorer_es_file",
-									["<leader>p"] = "explorer_es_path",
+									-- ["<leader>f"] = "explorer_es_file",
+									-- ["<leader>p"] = "explorer_es_path",
 								},
 							},
 						},
