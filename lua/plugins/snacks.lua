@@ -197,7 +197,7 @@ return {
 				create_es_picker({
 					search_path = vim.fn.getcwd(),
 					search_term = cmd_args.args or "",
-					es_arg = "-i /ad -path",
+					es_arg = "-i /ad",
 					title_prefix = "Select Directory to Open",
 					format = "text",
 					on_select = function(selection, item)
@@ -211,6 +211,30 @@ return {
 					end,
 				})
 			end, { desc = "Search and select directory to open", nargs = "?" })
+
+			-- 创建用户命令 Ktn: 指定后缀名进行搜索，可选第二个参数为搜索词
+			vim.api.nvim_create_user_command("Ktn", function(cmd_args)
+				local args = vim.split(cmd_args.args or "", " ")
+				local ext = args[1]
+
+				if not ext or ext == "" then
+					vim.notify("Usage: :Ktn <extension> [search_term]", vim.log.levels.WARN)
+					return
+				end
+
+				local term = ""
+				if #args > 1 then
+					term = table.concat(args, " ", 2)
+				end
+
+				create_es_picker({
+					search_path = vim.fn.getcwd(),
+					search_term = term,
+					es_arg = "-i /a-d ext:" .. ext,
+					title_prefix = "Ext: " .. ext,
+					format = "file",
+				})
+			end, { desc = "Search files by extension in CWD (e.g., :Kext lua search_term)", nargs = "+" })
 
 			-- 应用其他配置
 			require("snacks").setup(opts)
