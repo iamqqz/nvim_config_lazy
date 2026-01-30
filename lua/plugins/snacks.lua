@@ -90,6 +90,7 @@ local function create_es_picker(opts)
 		prompt = "(" .. search_term .. "): ",
 		finder = es_finder,
 		format = "file",
+		-- format = "text",
 		matcher = {
 			-- 与Snacks explorer相同的配置，禁用模糊匹配
 			-- fuzzy = false,
@@ -157,17 +158,17 @@ return {
 			},
 		},
     --]]
-		-- Kf: Everything Search in CWD CWD下通过es查找文件 (搜索词可选)
 		config = function(_, opts)
+			-- Kf: Everything Search in CWD CWD下通过es查找文件 (搜索词可选)
 			-- 创建用户命令 Kf
 			vim.api.nvim_create_user_command("Kf", function(cmd_args)
 				create_es_picker({
 					search_path = vim.fn.getcwd(),
 					search_term = cmd_args.args or "",
-					es_arg = "-i -p",
+					es_arg = "-i -p /a-d",
 					title_prefix = "Everything",
 				})
-			end, { desc = "Everything Search in CWD", nargs = "?" })
+			end, { desc = "Everything File in CWD", nargs = "?" })
 
 			-- 创建用户命令 Nes: 在当前工作目录下es搜索，然后选择一个目录打开
 			vim.api.nvim_create_user_command("Nes", function(cmd_args)
