@@ -5,4 +5,5 @@ vim.g.lsp_auto_start = false
 vim.opt.clipboard = ""
 
 -- 拼写检查默认关闭
+-- 参考 nvim-data\lazy\LazyVim\lua\lazyvim\config\autocmds.lua
 vim.opt.spell = false

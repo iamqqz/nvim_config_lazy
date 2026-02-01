@@ -165,7 +165,7 @@ return {
 				create_es_picker({
 					search_path = vim.fn.getcwd(),
 					search_term = cmd_args.args or "",
-					es_arg = "-i -p ",
+					es_arg = "-p ",
 					format = "text",
 					title_prefix = "Everything anything",
 				})
@@ -177,7 +177,7 @@ return {
 				create_es_picker({
 					search_path = vim.fn.getcwd(),
 					search_term = cmd_args.args or "",
-					es_arg = "-i -p /a-d",
+					es_arg = "-p /a-d",
 					title_prefix = "Everything fullpath",
 				})
 			end, { desc = "Everything Fullpath File in CWD", nargs = "?" })
@@ -187,7 +187,7 @@ return {
 				create_es_picker({
 					search_path = vim.fn.getcwd(),
 					search_term = cmd_args.args or "",
-					es_arg = "-i /a-d",
+					es_arg = "/a-d",
 					title_prefix = "Everything file name",
 				})
 			end, { desc = "Everything File in CWD", nargs = "?" })
@@ -197,7 +197,7 @@ return {
 				create_es_picker({
 					search_path = vim.fn.getcwd(),
 					search_term = cmd_args.args or "",
-					es_arg = "-i /ad",
+					es_arg = "/ad",
 					title_prefix = "Select Directory to Open",
 					format = "text",
 					on_select = function(selection, item)
@@ -230,7 +230,7 @@ return {
 				create_es_picker({
 					search_path = vim.fn.getcwd(),
 					search_term = term,
-					es_arg = "-i /a-d ext:" .. ext,
+					es_arg = "/a-d ext:" .. ext,
 					title_prefix = "Ext: " .. ext,
 					format = "file",
 				})

@@ -1,6 +1,1 @@
-vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "markdown", "text", "gitcommit" },
-	callback = function()
-		vim.opt_local.spell = false
-	end,
-})
+-- 总是开启里拼写检查的问题，直接修改LazyVim的代码了
