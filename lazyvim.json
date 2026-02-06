@@ -7,6 +7,7 @@
     "lazyvim.plugins.extras.editor.mini-files",
     "lazyvim.plugins.extras.editor.mini-move",
     "lazyvim.plugins.extras.ui.mini-indentscope",
+    "lazyvim.plugins.extras.util.rest",
     "lazyvim.plugins.extras.vscode"
   ],
   "install_version": 8,
