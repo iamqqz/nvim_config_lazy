@@ -25,3 +25,20 @@ LazyVim
 修改记录：
 ### 2026-01-09 基本定好了，不折腾其他版本了
 
+### 2026-02-01 拼写检查的修改：
+E:\config_and_data\nvim-data\lazy\LazyVim\lua\lazyvim\config\autocmds.lua
+```lua
+-- wrap and check for spell in text filetypes
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("wrap_spell"),
+  pattern = { "text", "plaintex", "typst", "gitcommit", "markdown" },
+  callback = function()
+    vim.opt_local.wrap = true
+    -- vim.opt_local.spell = true
+  end,
+})
+
+```
+
+### new
+

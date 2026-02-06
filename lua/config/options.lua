@@ -10,4 +10,5 @@ else
 end
 
 -- 拼写检查默认关闭
+-- 参考 nvim-data\lazy\LazyVim\lua\lazyvim\config\autocmds.lua
 vim.opt.spell = false

@@ -2,7 +2,7 @@
 -- 当检测到 Neovim 在终端环境下运行时 (例如: Windows Terminal, Alacritty 等),
 -- 此文件中的设置才会被应用。
 if not vim.g.neovide then
-	vim.notify("Terminal-specific config loaded!", vim.log.levels.INFO)
+	-- vim.notify("Terminal-specific config loaded!", vim.log.levels.INFO)
 
 	--nvim接管了鼠标，因此选中动作是nvim的visual模式，而普通的终端选中是终端的选中行为；
 	--因此选中后复制需要交给nvim

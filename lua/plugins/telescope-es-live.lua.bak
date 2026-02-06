@@ -10,7 +10,6 @@ return {
 		return vim.fn.has("win32") == 1 or vim.fn.isdirectory("/mnt/c") == 1
 	end,
 	config = function()
-		local telescope = require("telescope")
 		local pickers = require("telescope.pickers")
 		local finders = require("telescope.finders")
 		local conf = require("telescope.config").values
