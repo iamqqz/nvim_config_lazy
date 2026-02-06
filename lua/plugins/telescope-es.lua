@@ -1,6 +1,10 @@
---
+-- Everything Search integration (Windows only)
 return {
 	"nvim-telescope/telescope.nvim",
+	cond = function()
+		-- Only load on Windows (including WSL)
+		return vim.fn.has("win32") == 1 or vim.fn.isdirectory("/mnt/c") == 1
+	end,
 	keys = {
 		{
 			"<leader>fv",

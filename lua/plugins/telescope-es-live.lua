@@ -1,9 +1,14 @@
 -- /lua/plugins/telescope-es-live.lua
 -- Reverted to a simple, working :ES command only, removing all other complexities.
+-- Only load on Windows (including WSL)
 
 return {
 	"nvim-telescope/telescope.nvim",
 	dependencies = { "nvim-lua/plenary.nvim" },
+	cond = function()
+		-- Only load on Windows (including WSL)
+		return vim.fn.has("win32") == 1 or vim.fn.isdirectory("/mnt/c") == 1
+	end,
 	config = function()
 		local telescope = require("telescope")
 		local pickers = require("telescope.pickers")

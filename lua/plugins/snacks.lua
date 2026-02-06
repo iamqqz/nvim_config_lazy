@@ -136,7 +136,7 @@ return {
 									picker.list:view(last_sibling_idx)
 								end
 							end,
-							explorer_es_search = function(picker, item)
+						},
 								if not item then
 									item = picker:current()
 									if not item then

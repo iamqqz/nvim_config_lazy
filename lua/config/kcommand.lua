@@ -101,26 +101,38 @@
 				desc = "Copy current working directory to clipboard",
 			})
 
-			-- Kee: open current file's directory in explorer
-			vim.api.nvim_create_user_command("Kee", function()
-				local path_to_open = vim.fn.expand("%:p:h")
-				if vim.fn.isdirectory(path_to_open) == 1 then
-					vim.fn.system('start "" "' .. path_to_open .. '"')
-					vim.notify("Opened: " .. path_to_open, vim.log.levels.INFO)
-				else
-					vim.notify("Error: Not a valid directory: " .. path_to_open, vim.log.levels.ERROR)
-				end
-			end, {
-				nargs = 0,
-				desc = "Open current file's directory in Windows Explorer",
-			})
+			-- Kee: open current file's directory in explorer (Windows only)
+			if vim.fn.has("win32") == 1 or vim.fn.isdirectory("/mnt/c") == 1 then
+				vim.api.nvim_create_user_command("Kee", function()
+					local path_to_open = vim.fn.expand("%:p:h")
+					if vim.fn.isdirectory(path_to_open) == 1 then
+						if vim.fn.has("win32") == 1 then
+							vim.fn.system('start "" "' .. path_to_open .. '"')
+						else
+							-- WSL: use explorer.exe
+							vim.fn.system("explorer.exe " .. vim.fn.shellescape(path_to_open))
+						end
+						vim.notify("Opened: " .. path_to_open, vim.log.levels.INFO)
+					else
+						vim.notify("Error: Not a valid directory: " .. path_to_open, vim.log.levels.ERROR)
+					end
+				end, {
+					nargs = 0,
+					desc = "Open current file's directory in file explorer",
+				})
 
-			-- Ket: open current working directory in explorer
-			vim.api.nvim_create_user_command("Ket", function()
-				local cwd_to_open = vim.fn.getcwd()
-				vim.fn.system('start "" "' .. cwd_to_open .. '"')
-				vim.notify("Opened: " .. cwd_to_open, vim.log.levels.INFO)
-			end, {
-				nargs = 0,
-				desc = "Open current working directory in Windows Explorer",
-			})
+				-- Ket: open current working directory in explorer (Windows only)
+				vim.api.nvim_create_user_command("Ket", function()
+					local cwd_to_open = vim.fn.getcwd()
+					if vim.fn.has("win32") == 1 then
+						vim.fn.system('start "" "' .. cwd_to_open .. '"')
+					else
+						-- WSL: use explorer.exe
+						vim.fn.system("explorer.exe " .. vim.fn.shellescape(cwd_to_open))
+					end
+					vim.notify("Opened: " .. cwd_to_open, vim.log.levels.INFO)
+				end, {
+					nargs = 0,
+					desc = "Open current working directory in file explorer",
+				})
+			end
