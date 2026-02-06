@@ -2,7 +2,26 @@
   "permissions": {
     "allow": [
       "WebFetch(domain:github.com)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(tar:*)",
+      "Bash(/home/umohe/nvim-linux-x86_64/bin/nvim:*)",
+      "Bash(echo:*)",
+      "Bash(test:*)",
+      "Bash(export:*)",
+      "Bash(sudo cp:*)",
+      "Bash(nvim:*)",
+      "Bash(git checkout:*)",
+      "Bash(git pull:*)",
+      "Bash(git stash:*)",
+      "Bash(git merge:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git -c user.name=\"Claude\" -c user.email=\"claude@anthropic.com\" commit -m \"WSL兼容性修复\")",
+      "Bash(ln:*)",
+      "Bash(git -c user.name=\"Claude\" -c user.email=\"claude@anthropic.com\" merge master -m \"Merge master\")",
+      "Bash(git rm:*)",
+      "Bash(git -c user.name=\"Claude\" -c user.email=\"claude@anthropic.com\" commit -m \"Merge master into master_wsl\")",
+      "Bash(git -c user.name=\"Claude\" -c user.email=\"claude@anthropic.com\" commit -m \"更新配置\")"
     ]
   }
 }

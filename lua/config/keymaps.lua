@@ -16,7 +16,8 @@ vim.keymap.set("n", "<M-l>", "<cmd>bnext<cr>", { desc = "Next Buffer" })
 --
 
 vim.keymap.set("n", "Y", "y$")
-local sys_reg = '"*'
+-- Use appropriate system clipboard register based on platform
+local sys_reg = (vim.fn.has("win32") == 1 or vim.fn.isdirectory("/mnt/c") == 1) and '"+' or '"*'
 vim.keymap.set("n", "<space>y", sys_reg .. "y", { desc = "Copy motion to system clipboard" })
 vim.keymap.set("n", "<space>yy", sys_reg .. "yy", { desc = "Copy line to system clipboard" })
 vim.keymap.set("n", "<space>Y", sys_reg .. "y$", { desc = "Copy to line end to system clipboard" })
