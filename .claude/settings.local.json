@@ -2,7 +2,27 @@
   "permissions": {
     "allow": [
       "WebFetch(domain:github.com)",
-      "WebSearch"
+      "WebSearch",
+      "mcp__web-reader__webReader",
+      "mcp__zread__read_file",
+      "mcp__zread__search_doc",
+      "Bash(es:*)",
+      "Bash(nvim:*)",
+      "Bash(cmd.exe /c \"es -n 3 描述\")",
+      "Bash(cmd.exe /c es -n 3 描述)",
+      "Bash(es.exe:*)",
+      "Bash(lua:*)",
+      "Bash(cmd //c \"chcp 65001 && es -n 3 描述\")",
+      "Bash(cmd //c \"chcp 65001 > nul && es -n 2 描述\")",
+      "Bash(cmd //c \"chcp 65001 > nul && es -n 2 -path \"\"E:/config_and_data/nvim_config_lazy\"\"\")",
+      "Bash(cmd //c \"chcp 65001 > nul && es -n 3 -path E:/config_and_data/nvim_config_lazy\")",
+      "Bash(cmd //c \"chcp 65001 > nul && es -n 3 -path E:/config_and_data/nvim_config_lazy \")",
+      "Bash(python:*)",
+      "Bash(cmd //c \"chcp 65001 > nul && es /a-d -path E: \"\"pdf\"\"\")",
+      "Bash(cmd //c \"chcp 65001 > nul && es -path E: pdf\")",
+      "Bash(cmd:*)",
+      "Bash(cmd.exe /c \"chcp 65001 > nul && es -n 3 描述\")",
+      "Bash(/c/Windows/System32/cmd.exe /c \"chcp 65001 > nul && es -n 3 描述\")"
     ]
   }
 }

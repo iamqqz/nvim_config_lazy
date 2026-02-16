@@ -6,32 +6,69 @@ return {
 	event = "VeryLazy",
 	opts = {
 		-- 设置 AI 提供者
-		provider = "deepseek", -- 可选: "claude", "openai", "azure", "copilot", "cohere" 等
+		provider = "qwen", -- 可选: "deepseek", "claude", "openai", "azure", "copilot", "cohere" , "moonshot", "zhipu", "qwen" 等
 		providers = {
+			-- DeepSeek (继承自 openai)
 			deepseek = {
-				__inherited_from = "openai", -- Indicates it's an OpenAI-compatible API
-				endpoint = "https://api.deepseek.com/v1", -- DeepSeek's API endpoint
-				api_key_name = "DEEPSEEK_API_KEY", -- Environment variable for your API key
-				model = "deepseek-chat", -- Specify the DeepSeek model, e.g., "deepseek-chat" or "deepseek-coder"
+				__inherited_from = "openai",
+				endpoint = "https://api.deepseek.com/v1",
+				api_key_name = "DEEPSEEK_API_KEY",
+				model = "deepseek-chat", -- 或 "deepseek-reasoner", "deepseek-coder"
 			},
+			-- Claude (自定义 endpoint)
 			claude = {
-				-- endpoint = "https://api.anthropic.com",
 				endpoint = "https://ai.tokencloud.ai/api",
-				--
 				model = "claude-sonnet-4-20250514",
-				timeout = 30000, -- Timeout in milliseconds
+				timeout = 30000,
 				extra_request_body = {
 					temperature = 0.75,
 					max_tokens = 20480,
 				},
 			},
+			-- Moonshot (Kimi)
 			moonshot = {
-				endpoint = "https://api.moonshot.ai/v1",
-				model = "kimi-k2-0711-preview",
-				timeout = 30000, -- 超时时间（毫秒）
+				__inherited_from = "openai",
+				endpoint = "https://api.moonshot.cn/v1",
+				api_key_name = "MOONSHOT_API_KEY",
+				model = "moonshot-v1-128k", -- 或 "kimi-k2-0711-preview"
+				timeout = 30000,
 				extra_request_body = {
 					temperature = 0.75,
 					max_tokens = 32768,
+				},
+			},
+			-- 通义千问 (阿里云)
+			qwen = {
+				__inherited_from = "openai",
+				endpoint = "https://dashscope.aliyuncs.com/compatible-mode/v1",
+				api_key_name = "DASHSCOPE_API_KEY",
+				model = "qwen-plus", -- 或 "qwen-turbo", "qwen-max", "qwen-coder-plus"
+				timeout = 30000,
+				extra_request_body = {
+					temperature = 0.7,
+					max_tokens = 32768,
+				},
+			},
+			-- 智谱 GLM
+			zhipu = {
+				__inherited_from = "openai",
+				endpoint = "https://open.bigmodel.cn/api/paas/v4",
+				api_key_name = "ZHIPU_API_KEY",
+				model = "glm-4-plus", -- 或 "glm-4-flash", "glm-4-air", "glm-4.5"
+				timeout = 30000,
+				extra_request_body = {
+					temperature = 0.7,
+					max_tokens = 32768,
+				},
+			},
+			-- OpenAI (原生)
+			openai = {
+				endpoint = "https://api.openai.com/v1",
+				model = "gpt-4o",
+				timeout = 30000,
+				extra_request_body = {
+					temperature = 0.7,
+					max_tokens = 16384,
 				},
 			},
 		},

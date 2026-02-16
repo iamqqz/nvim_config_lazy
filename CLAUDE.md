@@ -130,6 +130,55 @@ vim.g.loaded_netrwPlugin = 1
 
 查看 `lazyvim.json` 了解当前启用的扩展列表。
 
+#### Avante AI 助手使用
+
+Avante 已配置支持多个 AI 提供商：
+
+**配置位置：** `lua/plugins/avante.lua`
+**默认提供商：** DeepSeek
+
+**已配置的提供商：**
+
+| 提供商 | 代码名 | 模型 | 环境变量 |
+|--------|--------|------|----------|
+| DeepSeek | `deepseek` | deepseek-chat | `DEEPSEEK_API_KEY` |
+| 通义千问 | `qwen` | qwen-plus | `DASHSCOPE_API_KEY` |
+| 智谱 GLM | `zhipu` | glm-4-plus | `ZHIPU_API_KEY` |
+| Moonshot | `moonshot` | moonshot-v1-128k | `MOONSHOT_API_KEY` |
+| Claude | `claude` | claude-sonnet-4-20250514 | `ANTHROPIC_API_KEY` |
+| OpenAI | `openai` | gpt-4o | `OPENAI_API_KEY` |
+
+**切换提供商：**
+- 修改 `lua/plugins/avante.lua` 中的 `provider` 字段
+- 例如：`provider = "qwen"` 使用通义千问
+
+**API 密钥设置（Windows）：**
+在 PowerShell 中设置环境变量：
+```powershell
+# 通义千问
+[System.Environment]::SetEnvironmentVariable('DASHSCOPE_API_KEY', 'your-key', 'User')
+
+# 智谱
+[System.Environment]::SetEnvironmentVariable('ZHIPU_API_KEY', 'your-key', 'User')
+
+# DeepSeek
+[System.Environment]::SetEnvironmentVariable('DEEPSEEK_API_KEY', 'your-key', 'User')
+
+# Moonshot
+[System.Environment]::SetEnvironmentVariable('MOONSHOT_API_KEY', 'your-key', 'User')
+```
+
+**使用方法：**
+- `<leader>aa` - 打开 Avante 侧边栏
+- `:AvanteChat` - 开始聊天会话
+- `:AvanteEdit` - AI 编辑当前选择
+- `:AvanteExplain` - 解释当前代码
+
+**规则文件位置：**
+- 用户配置目录：`~/.config/nvim/avante/rules/`
+- Windows 路径：`C:\Users\<username>\AppData\Local\nvim-data\avante\rules\`
+- 项目配置目录：`lua/config/avante/rules/`（已创建）
+
 ## 系统要求
 
 ### 字体要求
