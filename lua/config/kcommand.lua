@@ -101,39 +101,43 @@ end, {
 	desc = "Copy current working directory to clipboard",
 })
 
--- Kee: open current file's directory in explorer
+-- Kee: open current file's directory in explorer (并选中当前文件)
 vim.api.nvim_create_user_command("Kee", function()
-	local path_to_open = vim.fn.expand("%:p:h")
-	if vim.fn.isdirectory(path_to_open) == 1 then
-		vim.fn.system('start "" "' .. path_to_open .. '"')
-		vim.notify("Opened: " .. path_to_open, vim.log.levels.INFO)
+	local filepath = vim.fn.expand("%:p")
+	if filepath and filepath ~= "" then
+		-- 将路径转换为 Windows 格式（反斜杠）
+		local winpath = filepath:gsub("/", "\\")
+		-- 使用 explorer.exe 的 /select 参数选中文件
+		local handle, pid = vim.loop.spawn("explorer.exe", {
+			args = { "/select," .. winpath },
+			detach = true,
+		})
+		if not handle then
+			vim.notify("Failed to open explorer", vim.log.levels.ERROR)
+		else
+			vim.notify("Opened: " .. filepath, vim.log.levels.INFO)
+		end
 	else
-		vim.notify("Error: Not a valid directory: " .. path_to_open, vim.log.levels.ERROR)
+		vim.notify("Error: No file loaded", vim.log.levels.ERROR)
 	end
 end, {
 	nargs = 0,
-	desc = "Open current file's directory in Windows Explorer",
-})
-
--- Kee: open current file's directory in explorer
-vim.api.nvim_create_user_command("Kee", function()
-	local path_to_open = vim.fn.expand("%:p:h")
-	if vim.fn.isdirectory(path_to_open) == 1 then
-		vim.fn.system('explorer "' .. path_to_open .. '"')
-		vim.notify("Opened: " .. path_to_open, vim.log.levels.INFO)
-	else
-		vim.notify("Error: Not a valid directory: " .. path_to_open, vim.log.levels.ERROR)
-	end
-end, {
-	nargs = 0,
-	desc = "Open current file's directory in Windows Explorer",
+	desc = "Open current file's directory in Windows Explorer (with file selected)",
 })
 
 -- Ket: open current working directory in explorer
 vim.api.nvim_create_user_command("Ket", function()
 	local cwd_to_open = vim.fn.getcwd()
-	vim.fn.system('start "" "' .. cwd_to_open .. '"')
-	vim.notify("Opened: " .. cwd_to_open, vim.log.levels.INFO)
+	local winpath = cwd_to_open:gsub("/", "\\")
+	local handle, pid = vim.loop.spawn("explorer.exe", {
+		args = { winpath },
+		detach = true,
+	})
+	if not handle then
+		vim.notify("Failed to open explorer", vim.log.levels.ERROR)
+	else
+		vim.notify("Opened: " .. cwd_to_open, vim.log.levels.INFO)
+	end
 end, {
 	nargs = 0,
 	desc = "Open current working directory in Windows Explorer",
