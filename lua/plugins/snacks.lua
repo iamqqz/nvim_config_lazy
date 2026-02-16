@@ -23,9 +23,8 @@ local function create_es_picker(opts)
 		end
 	end
 
-	-- 构建搜索命令，直接使用 cmd 执行，因为用户在 cmd 中测试时能正常工作
-	-- 使用 chcp 65001 确保 UTF-8 编码
-	local command_ptn = 'cmd /c "chcp 65001 > nul && es %s -path "%s" %s"'
+	-- 构建搜索命令：使用 io.popen（现为 PowerShell）调用 es
+	local command_ptn = 'es %s -path %s %s'
 	local command
 	command = string.format(command_ptn, opts.es_arg, search_path, search_term)
 	command = string.gsub(command, " +$", "")
@@ -51,20 +50,31 @@ local function create_es_picker(opts)
 	--]]
 
 	-- 执行命令并获取结果
-	local handle = io.popen(command)
+	local handle = io.popen(command .. " 2>&1")
 	if not handle then
-		-- 添加错误提示
-		vim.notify("Failed to execute es command: " .. command, vim.log.levels.ERROR)
+		vim.notify("Failed to execute es command", vim.log.levels.ERROR)
 		return
 	end
 
+	-- 读取原始输出并逐行转换 GBK → UTF-8
 	local results = {}
 	for line in handle:lines() do
-		table.insert(results, line)
+		-- 跳过空行
+		if line ~= "" then
+			-- 尝试将 GBK 转换为 UTF-8
+			local converted, err = vim.iconv(line, "gbk", "utf-8")
+			if converted and converted ~= "" and not err then
+				table.insert(results, converted)
+			else
+				-- 转换失败，可能是已经是 UTF-8，直接使用
+				table.insert(results, line)
+			end
+		end
 	end
 	handle:close()
 
 	-- 添加调试信息
+	vim.notify("Command result count: " .. #results, vim.log.levels.INFO)
 	if #results == 0 then
 		vim.notify("No results found for: " .. search_path, vim.log.levels.INFO)
 		vim.notify("Executed command: " .. command, vim.log.levels.INFO)
@@ -241,6 +251,8 @@ return {
 		end,
 		opts = {
 			picker = {
+				ignored = true, -- git ignored
+				hidden = true, -- 通常也建议开启显示隐藏文件
 				sources = {
 					explorer = {
 						actions = {

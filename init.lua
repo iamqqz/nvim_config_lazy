@@ -1,9 +1,12 @@
 require("config.lazy")
 
--- 冲突(有swap文件时发现提示中有乱码)
+-- Windows: 使用 PowerShell 作为 shell，自动处理 GBK↔UTF-8 转换
 if vim.fn.has("win32") then
+	vim.o.shell = "powershell"
+	vim.o.shellcmdflag = "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command"
+	vim.o.shellquote = '"'
+	vim.o.shellxquote = ""
 	vim.cmd("language time C")
-	-- vim.cmd('language messages C')
 end
 
 -- 加载 Terminal (非 GUI) 专属配置
