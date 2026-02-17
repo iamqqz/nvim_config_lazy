@@ -22,7 +22,20 @@
       "Bash(cmd //c \"chcp 65001 > nul && es -path E: pdf\")",
       "Bash(cmd:*)",
       "Bash(cmd.exe /c \"chcp 65001 > nul && es -n 3 描述\")",
-      "Bash(/c/Windows/System32/cmd.exe /c \"chcp 65001 > nul && es -n 3 描述\")"
+      "Bash(/c/Windows/System32/cmd.exe /c \"chcp 65001 > nul && es -n 3 描述\")",
+      "Bash(powershell -NoProfile -Command \"& {[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; es -n 3 描述}\")",
+      "Bash(start explorer:*)",
+      "Bash(explorer:*)",
+      "Bash(/c/Windows/explorer.exe:*)",
+      "Bash(powershell -Command \"Start-Process explorer ''E:/config_and_data/nvim_config_lazy''\")",
+      "Bash(powershell -NoProfile -Command \"Start-Process explorer ''E:/config_and_data/nvim_config_lazy''; sleep 2\")",
+      "Bash(powershell:*)",
+      "Bash(explorer.exe E:config_and_datanvim_config_lazy)",
+      "Bash(explorer.exe /root,E:config_and_datanvim_config_lazy)",
+      "Bash(echo:*)",
+      "Bash(explorer.exe:*)",
+      "Bash(chcp:*)",
+      "Bash(cmd.exe:*)"
     ]
   }
 }

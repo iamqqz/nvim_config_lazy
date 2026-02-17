@@ -23,7 +23,8 @@ local function create_es_picker(opts)
 		end
 	end
 
-	-- 构建搜索命令：使用 io.popen（现为 PowerShell）调用 es
+	-- 构建搜索命令：通过 cmd 设置 UTF-8 代码页后执行 es
+	-- 这样 es 会输出 UTF-8 而不是 GBK
 	local command_ptn = 'es %s -path %s %s'
 	local command
 	command = string.format(command_ptn, opts.es_arg, search_path, search_term)
@@ -56,28 +57,29 @@ local function create_es_picker(opts)
 		return
 	end
 
-	-- 读取原始输出并逐行转换 GBK → UTF-8
+	-- 读取全部输出并一次性转换编码（更高效）
+	local raw = handle:read("*a")
+	handle:close()
+
+	-- 将 GBK 转换为 UTF-8
+	local converted = vim.iconv(raw, "gbk", "utf-8")
+	if not converted then
+		converted = raw  -- 转换失败时使用原始内容
+	end
+
+	-- 按行分割
 	local results = {}
-	for line in handle:lines() do
-		-- 跳过空行
+	for line in converted:gmatch("[^\r\n]+") do
 		if line ~= "" then
-			-- 尝试将 GBK 转换为 UTF-8
-			local converted, err = vim.iconv(line, "gbk", "utf-8")
-			if converted and converted ~= "" and not err then
-				table.insert(results, converted)
-			else
-				-- 转换失败，可能是已经是 UTF-8，直接使用
-				table.insert(results, line)
-			end
+			table.insert(results, line)
 		end
 	end
-	handle:close()
 
 	-- 添加调试信息
 	vim.notify("Command result count: " .. #results, vim.log.levels.INFO)
+	vim.notify("Executed command: " .. command, vim.log.levels.INFO)
 	if #results == 0 then
 		vim.notify("No results found for: " .. search_path, vim.log.levels.INFO)
-		vim.notify("Executed command: " .. command, vim.log.levels.INFO)
 	else
 		vim.notify("Found " .. #results .. " results for: " .. search_path, vim.log.levels.INFO)
 	end
