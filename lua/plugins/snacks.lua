@@ -23,32 +23,11 @@ local function create_es_picker(opts)
 		end
 	end
 
-	-- 构建搜索命令：通过 cmd 设置 UTF-8 代码页后执行 es
-	-- 这样 es 会输出 UTF-8 而不是 GBK
-	local command_ptn = 'es %s -path %s %s'
+	-- 构建搜索命令
+	local command_ptn = "es %s -path %s %s"
 	local command
 	command = string.format(command_ptn, opts.es_arg, search_path, search_term)
 	command = string.gsub(command, " +$", "")
-	-- if search_term ~= "" then
-	-- else
-	-- 	command = string.format(command_ptn, opts.es_arg, search_path)
-	-- end
-
-	-- 保留使用 PowerShell 执行命令的代码，以便在需要时切换
-	--[[
-	if search_term ~= "" then
-		command = string.format(
-			'powershell -Command "& {[Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8; [Console]::InputEncoding = [System.Text.UTF8Encoding]::UTF8; es -i /a-d -path \"%s\" %s}"',
-			search_path, 
-			search_term
-		)
-	else
-		command = string.format(
-			'powershell -Command "& {[Console]::OutputEncoding = [System.Text.UTF8Encoding]::UTF8; [Console]::InputEncoding = [System.Text.UTF8Encoding]::UTF8; es -i /a-d -path \"%s\"}"',
-			search_path
-		)
-	end
-	--]]
 
 	-- 执行命令并获取结果
 	local handle = io.popen(command .. " 2>&1")
@@ -64,7 +43,7 @@ local function create_es_picker(opts)
 	-- 将 GBK 转换为 UTF-8
 	local converted = vim.iconv(raw, "gbk", "utf-8")
 	if not converted then
-		converted = raw  -- 转换失败时使用原始内容
+		converted = raw -- 转换失败时使用原始内容
 	end
 
 	-- 按行分割

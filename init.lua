@@ -1,6 +1,5 @@
 require("config.lazy")
 
--- Windows: 使用 PowerShell 作为 shell，自动处理 GBK↔UTF-8 转换
 if vim.fn.has("win32") then
 	-- swap文件冲突提示乱码
 	vim.cmd("language time C")
