@@ -23,6 +23,13 @@ local function create_es_picker(opts)
 		end
 	end
 
+	-- 注意：这只能检测系统默认代码页（由 Beta 设置决定）
+	-- 无法检测启动 nvim 前通过 chcp 设置的代码页
+	local ffi = require("ffi")
+	ffi.cdef([[int GetConsoleOutputCP(void);]])
+	local cp = ffi.C.GetConsoleOutputCP()
+	local need_convert = (cp == 936)
+
 	-- 构建搜索命令
 	local command_ptn = "es %s -path %s %s"
 	local command
@@ -36,27 +43,31 @@ local function create_es_picker(opts)
 		return
 	end
 
-	-- 读取全部输出并一次性转换编码（更高效）
+	-- vim.notify("cmd: " .. command, vim.log.levels.INFO)
+
+	-- 读取全部输出
 	local raw = handle:read("*a")
 	handle:close()
 
-	-- 将 GBK 转换为 UTF-8
-	local converted = vim.iconv(raw, "gbk", "utf-8")
-	if not converted then
-		converted = raw -- 转换失败时使用原始内容
+	local results = {}
+
+	local content = raw
+	if need_convert then
+		local converted = vim.iconv(raw, "gbk", "utf-8")
+		if converted then
+			content = converted
+		end
 	end
 
 	-- 按行分割
-	local results = {}
-	for line in converted:gmatch("[^\r\n]+") do
+	for line in content:gmatch("[^\r\n]+") do
 		if line ~= "" then
 			table.insert(results, line)
 		end
 	end
 
 	-- 添加调试信息
-	vim.notify("Command result count: " .. #results, vim.log.levels.INFO)
-	vim.notify("Executed command: " .. command, vim.log.levels.INFO)
+	-- vim.notify("Command: " .. command .. ", result count: " .. #results, vim.log.levels.INFO)
 	if #results == 0 then
 		vim.notify("No results found for: " .. search_path, vim.log.levels.INFO)
 	else
