@@ -161,6 +161,25 @@ return {
 		},
     --]]
 		config = function(_, opts)
+			-- 覆盖 print_path 动作：同时打印和复制路径到剪贴板
+			opts = opts or {}
+			opts.picker = opts.picker or {}
+			opts.picker.actions = opts.picker.actions or {}
+
+			local Snacks = require("snacks")
+			local picker_util = require("snacks.picker.util")
+
+			-- 自定义 print_path 动作
+			opts.picker.actions.print_path = function(picker, item)
+				local path = item and picker_util.path(item) or picker:dir()
+				local full_path = vim.fn.fnamemodify(path, ":p")
+				-- 打印路径
+				-- print(full_path)
+				-- 同时复制到剪贴板
+				vim.fn.setreg("+", full_path)
+				vim.notify("Copied: " .. full_path, vim.log.levels.INFO)
+			end
+
 			-- Kef: Everything anything in CWD CWD下通过es查找文件 (搜索词可选)
 			-- 创建用户命令 Kff full path find file
 			vim.api.nvim_create_user_command("Kfa", function(cmd_args)
