@@ -429,6 +429,8 @@ return {
 									["<S-H>"] = "explorer_sib_f",
 									["<S-L>"] = "explorer_sib_l",
 									["<Esc>"] = false, -- 禁用 Esc 关闭 explorer，只保留 q 关闭
+									["<c-j>"] = false, -- 禁用 Esc 关闭 explorer，只保留 q 关闭
+									["<c-k>"] = false, -- 禁用 Esc 关闭 explorer，只保留 q 关闭
 									["/"] = false, -- 禁用 toggle_focus，使用原生 / 搜索
 									-- ["<leader>f"] = "explorer_es_file",
 									-- ["<leader>p"] = "explorer_es_path",
