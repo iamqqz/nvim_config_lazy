@@ -26,3 +26,9 @@ vim.keymap.set("v", "<space>y", sys_reg .. "y", { desc = "Copy selection to syst
 vim.keymap.set("n", "<leader>bb", function()
 	require("bufferline").pick()
 end, { desc = "Pick buffer (visual hints)" })
+
+--
+-- 粘贴 ffmpeg -i  1\1000 -frame_pts 1 -q:v 2 "output_d.jpg"
+-- 变成 /home/umohe/ffmpeg -i  1\1000 -frame_pts 1 -q:v 2 "output_d.jpg
+-- 的问题
+vim.keymap.set("i", "<M-p>", "<C-r>+", { desc = "Clean Paste" })
