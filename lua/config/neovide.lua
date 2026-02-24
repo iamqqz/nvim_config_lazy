@@ -21,7 +21,7 @@ if vim.g.neovide then
 
 	-- 4.视觉效果
 	-- 背景不透明度 (0.0 完全透明, 1.0 完全不透明)
-	vim.g.neovide_opacity = 0.95
+	vim.g.neovide_opacity = 0.77
 
 	-- 窗口模糊 (仅在 macOS 和 Windows 上支持)
 	-- vim.g.neovide_transparency_blur = true

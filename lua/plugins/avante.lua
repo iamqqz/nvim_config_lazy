@@ -5,6 +5,13 @@ return {
 	"yetone/avante.nvim",
 	event = "VeryLazy",
 	opts = {
+		-- 在这里注入全局系统指令
+		system_prompt = [[
+      你是一个专业的编程助手，也是一个全能的信息查询分析助手。
+      始终使用中文进行回复和解释。
+      输出物也优先使用中文，除非英文有明显优势。
+      即使代码是英文的，你的分析和建议也必须使用中文。
+    ]],
 		-- 设置 AI 提供者
 		provider = "qwen", -- 可选: "deepseek", "claude", "openai", "azure", "copilot", "cohere" , "moonshot", "zhipu", "qwen" 等
 		providers = {

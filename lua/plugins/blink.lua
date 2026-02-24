@@ -1,17 +1,15 @@
 return {
 	"saghen/blink.cmp",
 
-	-- opts = {
-	-- keymap = {
-	-- 	-- 禁用默认的 C-Space，绑定 Alt + / 为触发键
-	-- 	["<M-/>"] = { "show", "show_documentation", "hide_documentation" },
-	-- 	-- 也可以为命令行模式单独设置（如果需要）
-	-- 	-- ["<M-/>"] = { "show", "fallback" },
-	-- 	["<CR>"] = { "accept", "fallback" }, -- 智能回车
-	-- },
-	-- },
-
 	opts = {
+		keymap = {
+			-- 正常模式下使用 Alt + / 触发补全
+			["<M-/>"] = { "show", "show_documentation", "hide_documentation" },
+			-- 命令行模式下使用 Ctrl + / 触发补全
+			["<C-/>"] = { "show", "fallback" },
+			-- 回车键用于接受补全
+			["<CR>"] = { "accept", "fallback" },
+		},
 		completion = {
 			list = {
 				selection = {
@@ -20,19 +18,23 @@ return {
 				},
 			},
 		},
-		-- 如果你使用的是 cmdline 补全，也需要在这里单独设置
+		-- 命令行补全配置
 		cmdline = {
 			completion = {
 				list = { selection = { preselect = false } },
 			},
 		},
-	},
 
-	-- opts = {
-	-- 	keymap = {
-	-- 		preset = "default", -- 或 'enter'
-	-- 		["<CR>"] = {}, -- 禁用回车键的补全触发
-	-- 		["<C-y>"] = { "select_and_accept" }, -- 建议改用 Ctrl+y 来手动确认补全
-	-- 	},
-	-- },
+		sources = {
+			-- 路径提供者配置
+			providers = {
+				path = {
+					opts = {
+						-- 允许显示隐藏文件
+						show_hidden_files_by_default = true,
+					},
+				},
+			},
+		},
+	},
 }
