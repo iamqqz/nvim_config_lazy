@@ -3,6 +3,8 @@ require("config.lazy")
 if vim.fn.has("win32") then
 	-- 让 gf 识别 Windows 绝对路径
 	vim.opt.isfname:append(":")
+	-- 让 gf 识别 Windows 绝对路径
+	vim.opt.isfname:append(":")
 	-- swap文件冲突提示乱码
 	-- vim.cmd("language time C")
 end
