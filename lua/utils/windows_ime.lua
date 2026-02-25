@@ -4,6 +4,25 @@
 -- 限制：Windows Terminal 使用 TSF 框架，IMM32 API 只能切换不能准确读取状态
 -- 结果：当前实现为 Toggle 模式，每次调用会切换输入法状态
 
+-- 仅在原生 Windows 下加载，不兼容 WSL
+local is_wsl = false
+if vim.fn.has("wsl") == 1 then
+	is_wsl = true
+elseif vim.fn.filereadable("/proc/version") == 1 then
+	local f = io.open("/proc/version", "r")
+	if f then
+		local content = f:read("*a")
+		f:close()
+		if content:lower():match("microsoft") then
+			is_wsl = true
+		end
+	end
+end
+
+if is_wsl then
+	return { available = false }
+end
+
 local M = {}
 
 local ffi = require("ffi")
