@@ -1,6 +1,8 @@
 require("config.lazy")
 
 if vim.fn.has("win32") then
+	-- 加载 Windows IME 自动切换
+	require("config.windows_ime")
 	-- 让 gf 识别 Windows 绝对路径
 	vim.opt.isfname:append(":")
 	-- 让 gf 识别 Windows 绝对路径
