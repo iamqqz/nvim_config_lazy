@@ -159,8 +159,11 @@ function M.get_input_mode()
   return bit.band(conv_mode, 1) == 1
 end
 
--- 切换输入法（Toggle 行为）
-function M.set_input_mode(mode)
+-- 切换输入法
+-- mode: true=中文, false=英文
+-- force: 为 true 时强制执行（不判断当前状态）
+-- source: 调用来源（调试用）
+function M.set_input_mode(mode, force, source)
   local hwnd = M.get_focused_window()
   if not hwnd then return false end
   local ime_wnd = M.get_ime_window(hwnd)
@@ -170,8 +173,12 @@ function M.set_input_mode(mode)
   local from_text = current and "中文" or "英文"
   local to_text = mode and "中文" or "英文"
 
-  -- 目标状态与当前不同时才切换
-  if current == mode then
+  local source_str = source or "auto"
+  write_log("INFO", string.format("[%s] hwnd=%s current=%s target=%s",
+    source_str, tostring(hwnd):sub(-8), from_text, to_text))
+
+  -- 只有状态不同时才切换（除非 force=true）
+  if current == mode and not force then
     return true
   end
 
