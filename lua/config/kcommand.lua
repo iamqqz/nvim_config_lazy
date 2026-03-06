@@ -1,4 +1,30 @@
--- 创建自定义命令
+-- Nfo: 切换 explorer（未打开则打开，已打开则关闭）
+vim.api.nvim_create_user_command("Nfo", function(kop_opts)
+	local path_arg = kop_opts.fargs[1]
+	local target_path
+
+	if not path_arg or path_arg == "" then
+		target_path = vim.fn.expand("%:p:h")
+	else
+		target_path = path_arg
+	end
+
+	local expanded_path = vim.fn.expand(target_path)
+
+	if vim.fn.isdirectory(expanded_path) == 1 then
+		Snacks.picker.explorer({
+			cwd = expanded_path,
+		})
+	else
+		vim.notify("Error: Not a valid directory: " .. expanded_path, vim.log.levels.ERROR)
+	end
+end, {
+	nargs = "?",
+	complete = "dir",
+	desc = "Toggle Snacks explorer",
+})
+
+-- Nf: 只打开 explorer，不关闭（如果已打开则什么都不做）
 vim.api.nvim_create_user_command("Nf", function(kop_opts)
 	local path_arg = kop_opts.fargs[1]
 	local target_path
@@ -14,13 +40,18 @@ vim.api.nvim_create_user_command("Nf", function(kop_opts)
 	-- 展开路径中的 ~, $HOME 等变量
 	local expanded_path = vim.fn.expand(target_path)
 
+	-- 检查是否已有 explorer 打开
+	local existing = Snacks.picker.get({ source = "explorer" })[1]
+	if existing then
+		-- 已打开，不做任何操作
+		return
+	end
+
 	-- 检查路径是否存在并且是目录
 	if vim.fn.isdirectory(expanded_path) == 1 then
 		-- 调用 Snacks API
 		Snacks.picker.explorer({
 			cwd = expanded_path,
-			-- 如果你想让它以浮窗形式打开，可以取消下面注释
-			-- layout = "float"
 		})
 	else
 		vim.notify("Error: Not a valid directory: " .. expanded_path, vim.log.levels.ERROR)
@@ -28,7 +59,7 @@ vim.api.nvim_create_user_command("Nf", function(kop_opts)
 end, {
 	nargs = "?", -- 参数变为可选
 	complete = "dir", -- 为命令提供目录补全
-	desc = "用Snacks打开目录(%:p:h)",
+	desc = "用Snacks打开目录(%:p:h)，已打开时不关闭",
 })
 
 -- Kcpt: copy filename to clipboard
